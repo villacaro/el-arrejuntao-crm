@@ -86,3 +86,38 @@ def detalle_usuario(request, uid):
         'clientes': clientes,
         'apuestas': apuestas,
     })
+
+
+@staff_member_required
+def dashboard(request):
+    """Dashboard principal de EL ARREJUNTAO."""
+    from api_rest.models import ControlSorteo
+    from django.utils import timezone
+    from . import firebase_service as fb
+
+    sorteos         = ControlSorteo.objects.all().order_by('sorteo', 'horario')
+    sorteos_abiertos = sorteos.filter(abierto=True).count()
+    sorteos_cerrados = sorteos.filter(abierto=False).count()
+    ventas_totales   = sum(s.ventas_hoy for s in sorteos)
+
+    try:
+        usuarios_fb    = fb.listar_usuarios()
+        total_usuarios = len(usuarios_fb)
+        ultimos_usuarios = usuarios_fb[:6]
+    except Exception:
+        usuarios_fb      = []
+        total_usuarios   = 0
+        ultimos_usuarios = []
+
+    firebase_ok = fb._init_firebase()
+
+    return render(request, 'dashboard.html', {
+        'sorteos':          sorteos,
+        'sorteos_abiertos': sorteos_abiertos,
+        'sorteos_cerrados': sorteos_cerrados,
+        'ventas_totales':   ventas_totales,
+        'total_usuarios':   total_usuarios,
+        'ultimos_usuarios': ultimos_usuarios,
+        'firebase_ok':      firebase_ok,
+        'fecha_hoy':        timezone.now().strftime('%d/%m/%Y %H:%M'),
+    })

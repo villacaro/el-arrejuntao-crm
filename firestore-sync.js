@@ -9,6 +9,7 @@ import {
   addDoc, setDoc, updateDoc, deleteDoc, getDoc, getDocs,
   onSnapshot, serverTimestamp, query, orderBy, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { MasterAPI } from "./master-sync.js";
 
 let currentUid = null;
 let _unsubResultados   = null;
@@ -126,7 +127,23 @@ function suscribirApuestas() {
 
 window.saveApuestaFirestore = async function(apuesta) {
   if (!currentUid) return;
-  await addDoc(apuestasRef(), { ...apuesta, fecha: serverTimestamp() });
+  // 1. Guardar en Firestore (comportamiento original)
+  const docRef = await addDoc(apuestasRef(), { ...apuesta, fecha: serverTimestamp() });
+
+  // 2. Replicar en el master Asterisco Siete (fire-and-forget)
+  const local_id = `${currentUid}:${docRef.id}`;
+  MasterAPI.postBet([
+    {
+      lottery       : apuesta.sorteo  || apuesta.loteria || apuesta.tipo || 'Triple',
+      number        : String(apuesta.numero  || apuesta.numeros || ''),
+      amount        : parseFloat(apuesta.monto || apuesta.amount || 0),
+      bet_type      : 'lottery',
+      jugada        : apuesta.tipo    || apuesta.sorteo  || '',
+      logro_apostado: String(apuesta.numero  || ''),
+      modalidad_ref : apuesta.modalidad || apuesta.horario || '',
+      condicion_ref : apuesta.condicion || '',
+    }
+  ], 'online', local_id);
 };
 
 window.limpiarApuestasFirestore = async function() {
@@ -135,6 +152,12 @@ window.limpiarApuestasFirestore = async function() {
   const batch = writeBatch(db);
   snap.docs.forEach(d => batch.delete(d.ref));
   await batch.commit();
+};
+
+// Actualizar estatus de una apuesta
+window.actualizarEstatusApuestaFirestore = async function(fsId, nuevoEstatus) {
+  if (!currentUid || !fsId) return;
+  await updateDoc(doc(db, "usuarios", currentUid, "apuestas", fsId), { estatus: nuevoEstatus });
 };
 
 // ════════════════════════════════════════════════════════════
@@ -152,7 +175,23 @@ function suscribirAniApuestas() {
 
 window.saveAniApuestaFirestore = async function(apuesta) {
   if (!currentUid) return;
-  await addDoc(aniRef(), { ...apuesta, fecha: serverTimestamp() });
+  // 1. Guardar en Firestore (comportamiento original)
+  const docRef = await addDoc(aniRef(), { ...apuesta, fecha: serverTimestamp() });
+
+  // 2. Replicar en el master Asterisco Siete (fire-and-forget)
+  const local_id = `${currentUid}:${docRef.id}`;
+  MasterAPI.postBet([
+    {
+      lottery       : apuesta.animalito?.nombre || 'Animalito',
+      number        : String(apuesta.animalito?.numero || apuesta.numero || ''),
+      amount        : parseFloat(apuesta.monto || apuesta.amount || 0),
+      bet_type      : 'animal',
+      jugada        : 'Animalito',
+      logro_apostado: `${apuesta.animalito?.icono || ''} ${apuesta.animalito?.nombre || ''}`.trim(),
+      modalidad_ref : apuesta.horario || '',
+      condicion_ref : '',
+    }
+  ], 'online', local_id);
 };
 
 window.limpiarAniApuestasFirestore = async function() {

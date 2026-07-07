@@ -71,6 +71,7 @@ function traducirError(code) {
 onAuthStateChanged(auth, async (user) => {
   if (user) {
     // Usuario autenticado → mostrar app
+    window._currentUser = user;      // exponer para módulos externos
     if (loginScreen) loginScreen.style.display = "none";
     if (appContent)  appContent.style.display  = "";
     setLoading(false);

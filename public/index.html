@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -608,6 +608,84 @@
 
 
 <!-- ─── APP SHELL ─── -->
+
+<!-- ==================== PANTALLA SELECTOR DE MODO ==================== -->
+<div id="mode-select-screen" style="display:none; min-height:100vh; background:radial-gradient(ellipse at top, #3d1a00 0%, #1a0800 60%, #0a0400 100%); padding:2rem 1.25rem 3rem; font-family:'Outfit',sans-serif;">
+
+  <!-- Header -->
+  <div style="text-align:center; margin-bottom:2.5rem; padding-top:1.5rem;">
+    <h1 style="font-size:2.2rem; font-weight:900; font-style:italic; letter-spacing:-0.02em;
+               background:linear-gradient(135deg,#f5d020 0%,#f97316 60%,#e9d5ff 100%);
+               -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+               margin:0; line-height:1.1;">EL ARREJUNTAO</h1>
+    <p style="font-size:0.72rem; color:rgba(255,255,255,0.45); letter-spacing:0.18em; text-transform:uppercase; margin:0.4rem 0 1.2rem;">ASTERISCO SIETE (*7)</p>
+    <!-- Badge usuario -->
+    <div id="ms-user-badge" style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:9999px;padding:0.3rem 1rem;font-size:0.72rem;color:rgba(255,255,255,0.6);">
+      <svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      <span id="ms-user-email">Usuario</span>
+      <button onclick="cerrarSesion()" title="Cerrar sesión"
+        style="background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.35);border-radius:9999px;padding:0.1rem 0.5rem;color:#fca5a5;font-size:0.65rem;cursor:pointer;margin-left:0.25rem;transition:all 0.2s;"
+        onmouseover="this.style.background='rgba(239,68,68,0.4)'" onmouseout="this.style.background='rgba(239,68,68,0.2)'">&#x23FB;</button>
+    </div>
+  </div>
+
+  <!-- Pregunta -->
+  <p style="text-align:center;font-size:1rem;font-weight:800;color:#fff;margin-bottom:1.5rem;">¿Cómo vas a ingresar hoy?</p>
+
+  <!-- Tarjetas de modo -->
+  <div style="display:flex;flex-direction:column;gap:0.9rem;max-width:420px;margin:0 auto;">
+
+    <!-- WhatsApp / Redes -->
+    <button onclick="seleccionarModo('app')"
+      style="display:flex;align-items:center;gap:1rem;background:rgba(5,90,40,0.35);border:1.5px solid rgba(16,185,129,0.4);border-radius:1.1rem;padding:1rem 1.1rem;cursor:pointer;text-align:left;width:100%;transition:all 0.2s;position:relative;overflow:hidden;"
+      onmouseover="this.style.background='rgba(5,90,40,0.55)';this.style.borderColor='rgba(16,185,129,0.7)'"
+      onmouseout="this.style.background='rgba(5,90,40,0.35)';this.style.borderColor='rgba(16,185,129,0.4)'">
+      <div style="width:3rem;height:3rem;background:linear-gradient(135deg,#10b981,#059669);border-radius:0.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(16,185,129,0.4);">
+        <svg width="26" height="26" fill="none" stroke="white" stroke-width="1.8" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/><line x1="9" y1="15" x2="12" y2="15"/></svg>
+      </div>
+      <div style="flex:1;">
+        <p style="font-weight:800;font-size:0.95rem;color:#34d399;margin:0 0 0.2rem;">WhatsApp / Redes</p>
+        <p style="font-size:0.75rem;color:rgba(255,255,255,0.55);margin:0;line-height:1.4;">Gestión de contactos, importar .VCF,<br>historial de apuestas y Pago Móvil</p>
+      </div>
+      <svg width="18" height="18" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+
+    <!-- Usuario Directo -->
+    <button onclick="seleccionarModo('app')"
+      style="display:flex;align-items:center;gap:1rem;background:rgba(90,10,10,0.35);border:1.5px solid rgba(239,68,68,0.3);border-radius:1.1rem;padding:1rem 1.1rem;cursor:pointer;text-align:left;width:100%;transition:all 0.2s;"
+      onmouseover="this.style.background='rgba(90,10,10,0.55)';this.style.borderColor='rgba(239,68,68,0.55)'"
+      onmouseout="this.style.background='rgba(90,10,10,0.35)';this.style.borderColor='rgba(239,68,68,0.3)'">
+      <div style="width:3rem;height:3rem;background:linear-gradient(135deg,#ef4444,#dc2626);border-radius:0.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(239,68,68,0.35);">
+        <svg width="26" height="26" fill="none" stroke="white" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div style="flex:1;">
+        <p style="font-weight:800;font-size:0.95rem;color:#f87171;margin:0 0 0.2rem;">Usuario Directo</p>
+        <p style="font-size:0.75rem;color:rgba(255,255,255,0.55);margin:0;line-height:1.4;">Registro de clientes en persona,<br>formulario completo de datos</p>
+      </div>
+      <svg width="18" height="18" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+
+    <!-- Taquilla -->
+    <button onclick="seleccionarModo('taquilla')"
+      style="display:flex;align-items:center;gap:1rem;background:rgba(90,60,0,0.35);border:1.5px solid rgba(234,179,8,0.35);border-radius:1.1rem;padding:1rem 1.1rem;cursor:pointer;text-align:left;width:100%;transition:all 0.2s;"
+      onmouseover="this.style.background='rgba(90,60,0,0.55)';this.style.borderColor='rgba(234,179,8,0.65)'"
+      onmouseout="this.style.background='rgba(90,60,0,0.35)';this.style.borderColor='rgba(234,179,8,0.35)'">
+      <div style="width:3rem;height:3rem;background:linear-gradient(135deg,#eab308,#d97706);border-radius:0.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(234,179,8,0.4);">
+        <svg width="26" height="26" fill="none" stroke="white" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+      </div>
+      <div style="flex:1;">
+        <p style="font-weight:800;font-size:0.95rem;color:#facc15;margin:0 0 0.2rem;">Taquilla</p>
+        <p style="font-size:0.75rem;color:rgba(255,255,255,0.55);margin:0;line-height:1.4;">Punto de venta presencial,<br>gestión de tickets y apuestas</p>
+      </div>
+      <svg width="18" height="18" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+
+  </div>
+
+  <!-- Footer version -->
+  <p style="text-align:center;font-size:0.65rem;color:rgba(255,255,255,0.2);margin-top:2.5rem;letter-spacing:0.12em;">EL ARREJUNTAO · v2.0</p>
+</div>
+<!-- ==================== /PANTALLA SELECTOR DE MODO ==================== -->
 <div id="app-content" class="max-w-lg mx-auto px-4 pt-6" style="display:none;">
 
   <!-- HEADER -->
@@ -621,7 +699,7 @@
       <p class="text-xs text-white/50 mt-1">Asterisco Siete (*7)</p>
       <!-- Usuario + Logout -->
       <div style="margin-top:0.6rem;display:flex;align-items:center;justify-content:center;gap:0.6rem;">
-        <span id="user-badge" style="font-size:0.7rem;color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:9999px;padding:0.2rem 0.7rem;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+        <span id="user-badge" onclick="abrirPerfilHistorial()" style="font-size:0.7rem;color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:9999px;padding:0.2rem 0.7rem;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.14)'" onmouseout="this.style.background='rgba(255,255,255,0.07)'"></span>
         <button onclick="cerrarSesion()"
           style="font-family:'Outfit',sans-serif;font-size:0.68rem;font-weight:700;cursor:pointer;
                  background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);
@@ -897,12 +975,12 @@
 
       <!-- Legend -->
       <div style="display:flex;gap:1rem;justify-content:center;margin-bottom:1rem;">
-        <div style="display:flex;align-items:center;gap:0.35rem;">
-          <div style="width:1rem;height:1rem;border-radius:4px;background:linear-gradient(135deg,#7c3aed,#a855f7);"></div>
+        <div style="display:flex;align-items:center;gap:0.4rem;">
+          <div style="width:1.5rem;height:1.5rem;border-radius:0.35rem;background:linear-gradient(135deg,#15803d,#22c55e);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:900;font-size:0.85rem;color:#fff;box-shadow:0 2px 6px rgba(34,197,94,0.35);">7</div>
           <span style="font-size:0.7rem;color:rgba(255,255,255,0.6);">Caliente (5-9)</span>
         </div>
-        <div style="display:flex;align-items:center;gap:0.35rem;">
-          <div style="width:1rem;height:1rem;border-radius:4px;background:#facc15;"></div>
+        <div style="display:flex;align-items:center;gap:0.4rem;">
+          <div style="width:1.5rem;height:1.5rem;border-radius:0.35rem;background:#facc15;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:900;font-size:0.85rem;color:#1a1a1a;box-shadow:0 2px 6px rgba(250,204,21,0.35);">2</div>
           <span style="font-size:0.7rem;color:rgba(255,255,255,0.6);">Frío (0-4)</span>
         </div>
       </div>
@@ -3266,7 +3344,7 @@ function buildPiramide() {
         var hot = n >= 5;
         var isCenter = (row.length === 1); // tip cell
         var bg = hot
-          ? 'background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 2px 8px rgba(124,58,237,0.4);'
+          ? 'background:linear-gradient(135deg,#15803d,#22c55e);color:#fff;box-shadow:0 2px 8px rgba(34,197,94,0.4);'
           : 'background:#facc15;color:#1a1a1a;box-shadow:0 2px 6px rgba(250,204,21,0.3);';
         var sz = ri === 0 ? '2rem' : ri < 3 ? '2rem' : '1.9rem';
         return '<div style="width:'+sz+';height:'+sz+';border-radius:0.45rem;display:flex;align-items:center;justify-content:center;font-family:\'Outfit\',sans-serif;font-weight:900;font-size:0.95rem;transition:transform 0.15s;cursor:default;'+bg+'" title="Fila '+(ri+1)+'">'+ n +'</div>';
@@ -3470,6 +3548,192 @@ function imprimirTicketModal() {
   win.document.close();
   win.focus();
   setTimeout(function(){ win.print(); }, 500);
+}
+</script>
+
+<!-- ═══════════════════════════════════════════════════════
+     MODAL PERFIL + HISTORIAL DE VENTAS
+═══════════════════════════════════════════════════════ -->
+<div id="perfil-historial-modal"
+     onclick="if(event.target===this)cerrarPerfilHistorial()"
+     style="display:none;position:fixed;inset:0;z-index:9995;background:rgba(0,0,0,0.82);backdrop-filter:blur(8px);overflow-y:auto;padding:0;">
+
+  <div style="max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#1a0533 0%,#0d0221 100%);">
+
+    <div style="padding:1.4rem 1.2rem 1rem;background:linear-gradient(135deg,rgba(124,58,237,0.25),rgba(168,85,247,0.12));border-bottom:1px solid rgba(167,139,250,0.2);position:sticky;top:0;z-index:2;backdrop-filter:blur(12px);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.9rem;">
+        <h2 style="font-family:'Outfit',sans-serif;font-weight:900;font-size:1rem;color:#facc15;letter-spacing:0.05em;">👤 Mi Cuenta</h2>
+        <button onclick="cerrarPerfilHistorial()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:9999px;padding:0.3rem 0.85rem;font-family:'Outfit',sans-serif;font-size:0.78rem;font-weight:700;color:rgba(255,255,255,0.7);cursor:pointer;">✕ Cerrar</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <div id="ph-avatar" style="width:3.2rem;height:3.2rem;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a855f7);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:900;font-size:1.5rem;color:#fff;flex-shrink:0;box-shadow:0 4px 14px rgba(124,58,237,0.45);">?</div>
+        <div>
+          <p id="ph-nombre" style="font-family:'Outfit',sans-serif;font-weight:800;font-size:0.95rem;color:#fff;"></p>
+          <p id="ph-email"  style="font-size:0.74rem;color:rgba(255,255,255,0.5);margin-top:0.1rem;word-break:break-all;"></p>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:0.9rem 1.2rem 0.5rem;">
+      <p style="font-family:'Outfit',sans-serif;font-weight:900;font-size:0.9rem;color:#facc15;letter-spacing:0.05em;">📋 Historial de Ventas</p>
+    </div>
+
+    <div style="padding:0 1.2rem 0.6rem;display:flex;align-items:center;gap:0.5rem;">
+      <select id="ph-filtro-cliente" onchange="renderPerfilHistorial()" style="flex:1;min-width:0;background:rgba(255,255,255,0.06);border:1px solid rgba(167,139,250,0.3);border-radius:0.7rem;padding:0.55rem 0.85rem;color:#fff;font-family:'Outfit',sans-serif;font-size:0.85rem;font-weight:700;outline:none;">
+        <option value="">— Todos los clientes —</option>
+      </select>
+      <button onclick="cerrarPerfilHistorial();cerrarSesion()"
+        style="flex-shrink:0;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);border-radius:0.7rem;padding:0.55rem 0.9rem;font-family:'Outfit',sans-serif;font-size:0.78rem;font-weight:900;color:#fca5a5;cursor:pointer;white-space:nowrap;transition:background 0.15s;"
+        onmouseover="this.style.background='rgba(239,68,68,0.3)'" onmouseout="this.style.background='rgba(239,68,68,0.15)'">
+        ⏻ Salir
+      </button>
+    </div>
+
+    <div style="display:flex;gap:0.4rem;padding:0 1.2rem 0.8rem;flex-wrap:wrap;">
+      <button id="ph-pill-todos"     onclick="selPerfilPill(this,'todos')"     class="ph-pill active-pill">Todos</button>
+      <button id="ph-pill-pendiente" onclick="selPerfilPill(this,'pendiente')" class="ph-pill" style="color:#facc15;border-color:#facc15;">⏳ Pendiente</button>
+      <button id="ph-pill-ganador"   onclick="selPerfilPill(this,'ganador')"   class="ph-pill" style="color:#4ade80;border-color:#4ade80;">🏆 Ganador</button>
+      <button id="ph-pill-pagado"    onclick="selPerfilPill(this,'pagado')"    class="ph-pill" style="color:#60a5fa;border-color:#60a5fa;">✅ Pagado</button>
+      <button id="ph-pill-anulado"   onclick="selPerfilPill(this,'anulado')"   class="ph-pill" style="color:#f87171;border-color:#f87171;">❌ Anulado</button>
+    </div>
+
+    <div style="padding:0 1.2rem;flex:1;">
+      <table style="width:100%;border-collapse:collapse;font-family:'Outfit',sans-serif;">
+        <thead>
+          <tr style="border-bottom:1px solid rgba(167,139,250,0.2);">
+            <th style="text-align:left;padding:0.4rem 0.3rem;font-size:0.62rem;font-weight:900;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.07em;">#</th>
+            <th style="text-align:left;padding:0.4rem 0.3rem;font-size:0.62rem;font-weight:900;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.07em;">Fecha/Hora</th>
+            <th style="text-align:left;padding:0.4rem 0.3rem;font-size:0.62rem;font-weight:900;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.07em;">Sorteo</th>
+            <th style="text-align:right;padding:0.4rem 0.3rem;font-size:0.62rem;font-weight:900;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.07em;">Monto</th>
+            <th style="text-align:center;padding:0.4rem 0.3rem;font-size:0.62rem;font-weight:900;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.07em;">Estado</th>
+            <th style="text-align:center;padding:0.4rem 0.3rem;font-size:0.62rem;font-weight:900;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.07em;">Ver</th>
+          </tr>
+        </thead>
+        <tbody id="ph-tabla-body">
+          <tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,0.3);font-size:0.82rem;padding:2rem;">Sin registros</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="ph-resumen" style="display:none;padding:1rem 1.2rem;border-top:1px solid rgba(167,139,250,0.15);margin-top:0.8rem;">
+      <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+        <div style="text-align:center;flex:1;"><p style="font-size:0.62rem;color:rgba(255,255,255,0.4);font-weight:700;text-transform:uppercase;">Total apostado</p><p id="ph-total-monto" style="font-size:0.95rem;font-weight:900;color:#a5f3fc;"></p></div>
+        <div style="text-align:center;flex:1;"><p style="font-size:0.62rem;color:rgba(255,255,255,0.4);font-weight:700;text-transform:uppercase;">Ganadores</p><p id="ph-total-ganadores" style="font-size:0.95rem;font-weight:900;color:#4ade80;"></p></div>
+        <div style="text-align:center;flex:1;"><p style="font-size:0.62rem;color:rgba(255,255,255,0.4);font-weight:700;text-transform:uppercase;">Anulados</p><p id="ph-total-anulados" style="font-size:0.95rem;font-weight:900;color:#f87171;"></p></div>
+      </div>
+    </div>
+    <div style="height:1.5rem;"></div>
+  </div>
+</div>
+
+<style>
+.ph-pill{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.2);border-radius:9999px;padding:0.3rem 0.75rem;font-family:'Outfit',sans-serif;font-size:0.72rem;font-weight:700;color:rgba(255,255,255,0.55);cursor:pointer;transition:all 0.15s;}
+.ph-pill.active-pill{background:rgba(167,139,250,0.18);border-color:#a78bfa;color:#c4b5fd;}
+</style>
+
+<script>
+var _phEstatus='todos';
+function abrirPerfilHistorial(){
+  var modal=document.getElementById('perfil-historial-modal');
+  if(!modal)return;
+  modal.style.display='block';
+  document.body.style.overflow='hidden';
+  if(window._currentUser){
+    var u=window._currentUser;
+    var ini=(u.displayName||u.email||'?')[0].toUpperCase();
+    var av=document.getElementById('ph-avatar'); if(av)av.textContent=ini;
+    var nm=document.getElementById('ph-nombre'); if(nm)nm.textContent=u.displayName||'(sin nombre)';
+    var em=document.getElementById('ph-email');  if(em)em.textContent=u.email||'';
+  }
+  var sel=document.getElementById('ph-filtro-cliente');
+  if(sel){
+    sel.innerHTML='<option value="">— Todos los clientes —</option>';
+    (window.clientes||[]).forEach(function(c){
+      var o=document.createElement('option'); o.value=c.nombre||''; o.textContent=c.nombre||''; sel.appendChild(o);
+    });
+  }
+  renderPerfilHistorial();
+}
+function cerrarPerfilHistorial(){
+  var m=document.getElementById('perfil-historial-modal'); if(m)m.style.display='none';
+  document.body.style.overflow='';
+}
+function selPerfilPill(btn,est){
+  _phEstatus=est;
+  document.querySelectorAll('.ph-pill').forEach(function(b){b.classList.remove('active-pill');});
+  btn.classList.add('active-pill');
+  renderPerfilHistorial();
+}
+function renderPerfilHistorial(){
+  var tbody=document.getElementById('ph-tabla-body'); if(!tbody)return;
+  var fc=(document.getElementById('ph-filtro-cliente')||{}).value||'';
+  var all=window.apuestas||[];
+  var rows=all.filter(function(a){
+    var mc=!fc||(a.cliente||'').toLowerCase().indexOf(fc.toLowerCase())>=0;
+    var me=_phEstatus==='todos'||(a.estatus||'pendiente')===_phEstatus;
+    return mc&&me;
+  });
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:rgba(255,255,255,0.3);font-size:0.82rem;padding:2rem;">Sin registros</td></tr>';
+    document.getElementById('ph-resumen').style.display='none'; return;
+  }
+  var cfg={pendiente:{label:'Pendiente',color:'#facc15',bg:'rgba(250,204,21,0.12)'},ganador:{label:'Ganador',color:'#4ade80',bg:'rgba(74,222,128,0.12)'},pagado:{label:'Pagado',color:'#60a5fa',bg:'rgba(96,165,250,0.12)'},anulado:{label:'Anulado',color:'#f87171',bg:'rgba(248,113,113,0.12)'}};
+  tbody.innerHTML=rows.map(function(a,i){
+    var est=a.estatus||'pendiente';
+    var c=cfg[est]||{label:est,color:'#fff',bg:'rgba(255,255,255,0.05)'};
+    var num='#'+String(i+1001).padStart(4,'0');
+    var fsId=a._fsId||'';
+    var sorteo=(a.sorteo||'—').slice(0,20);
+    var monto=parseFloat(a.monto||0).toFixed(2);
+    var idx=(window.apuestas||[]).indexOf(a);
+    return '<tr style="border-bottom:1px solid rgba(255,255,255,0.06);">' +
+      '<td style="padding:0.6rem 0.3rem;font-weight:900;color:#facc15;font-size:0.75rem;white-space:nowrap;">'+num+'<br><span style="font-size:0.6rem;color:rgba(255,255,255,0.4);font-weight:400;">'+(a.cliente||'')+'</span></td>' +
+      '<td style="padding:0.6rem 0.3rem;color:rgba(255,255,255,0.6);font-size:0.68rem;white-space:nowrap;">'+(a.fecha||'—')+'</td>' +
+      '<td style="padding:0.6rem 0.3rem;color:rgba(255,255,255,0.75);font-size:0.7rem;">'+sorteo+'</td>' +
+      '<td style="padding:0.6rem 0.3rem;text-align:right;font-weight:700;color:#a5f3fc;font-size:0.75rem;">Bs '+monto+'</td>' +
+      '<td style="padding:0.6rem 0.3rem;text-align:center;"><button onclick="abrirMenuEstatus(this,\''+fsId+'\','+idx+')" style="font-size:0.62rem;font-weight:900;color:'+c.color+';background:'+c.bg+';border:1px solid '+c.color+'33;border-radius:9999px;padding:0.2rem 0.5rem;cursor:pointer;">'+c.label+'</button></td>' +
+      '<td style="padding:0.6rem 0.3rem;text-align:center;"><button onclick="verTicketPerfilHistorial('+idx+')" style="background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.4);border-radius:0.35rem;padding:0.25rem 0.5rem;font-size:0.75rem;color:#a5b4fc;cursor:pointer;">👁️</button></td>' +
+    '</tr>';
+  }).join('');
+  var tm=all.reduce(function(s,a){return s+(parseFloat(a.monto)||0);},0);
+  document.getElementById('ph-total-monto').textContent='Bs '+tm.toFixed(2);
+  document.getElementById('ph-total-ganadores').textContent=all.filter(function(a){return(a.estatus||'pendiente')==='ganador';}).length;
+  document.getElementById('ph-total-anulados').textContent=all.filter(function(a){return(a.estatus||'pendiente')==='anulado';}).length;
+  document.getElementById('ph-resumen').style.display='flex';
+}
+function abrirMenuEstatus(btn,fsId,idx){
+  var prev=document.getElementById('ph-estatus-menu');
+  if(prev){prev.remove();if(prev._btnRef===btn)return;}
+  var ops=[{key:'pendiente',label:'⏳ Pendiente',color:'#facc15'},{key:'ganador',label:'🏆 Ganador',color:'#4ade80'},{key:'pagado',label:'✅ Pagado',color:'#60a5fa'},{key:'anulado',label:'❌ Anulado',color:'#f87171'}];
+  var menu=document.createElement('div');
+  menu.id='ph-estatus-menu'; menu._btnRef=btn;
+  menu.style.cssText='position:fixed;z-index:9999;background:#1e0a3c;border:1px solid rgba(167,139,250,0.4);border-radius:0.75rem;padding:0.4rem;box-shadow:0 8px 32px rgba(0,0,0,0.6);min-width:140px;';
+  var r=btn.getBoundingClientRect();
+  var top=r.bottom+6; var left=r.left;
+  if(left+150>window.innerWidth)left=window.innerWidth-155;
+  menu.style.top=top+'px'; menu.style.left=left+'px';
+  ops.forEach(function(op){
+    var item=document.createElement('button');
+    item.textContent=op.label;
+    item.style.cssText='display:block;width:100%;background:transparent;border:none;text-align:left;padding:0.45rem 0.75rem;font-family:\'Outfit\',sans-serif;font-size:0.78rem;font-weight:700;color:'+op.color+';cursor:pointer;border-radius:0.5rem;';
+    item.onmouseover=function(){this.style.background='rgba(255,255,255,0.07)';};
+    item.onmouseout=function(){this.style.background='transparent';};
+    item.onclick=function(){cambiarEstatusHistorial(fsId,idx,op.key);menu.remove();};
+    menu.appendChild(item);
+  });
+  document.body.appendChild(menu);
+  setTimeout(function(){document.addEventListener('click',function cerrar(e){if(!menu.contains(e.target)){menu.remove();document.removeEventListener('click',cerrar);}});},10);
+}
+function cambiarEstatusHistorial(fsId,idx,nuevoEstatus){
+  if(window.apuestas&&window.apuestas[idx])window.apuestas[idx].estatus=nuevoEstatus;
+  if(fsId&&typeof window.actualizarEstatusApuestaFirestore==='function')window.actualizarEstatusApuestaFirestore(fsId,nuevoEstatus);
+  renderPerfilHistorial();
+  if(typeof toast==='function')toast('Estado: '+nuevoEstatus);
+}
+function verTicketPerfilHistorial(idx){
+  var a=(window.apuestas||[])[idx]; if(!a)return;
+  if(typeof verTicketApuesta==='function'){verTicketApuesta(idx);}
+  else alert('Ticket\nCliente: '+(a.cliente||'')+'\nSorteo: '+(a.sorteo||'')+'\nMonto: Bs '+parseFloat(a.monto||0).toFixed(2)+'\nEstado: '+(a.estatus||'pendiente'));
 }
 </script>
 

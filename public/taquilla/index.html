@@ -525,6 +525,7 @@ tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','sans
     <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 text-center">Ingrese su PIN de acceso.</p>
     <input type="password" id="login-pin-input" maxlength="4" placeholder="••••" autocomplete="off" class="w-full text-center text-3xl tracking-[1em] font-mono bg-slate-50 dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 rounded-xl py-4 outline-none focus:border-indigo-500 mb-6 text-slate-900 dark:text-white">
     <button onclick="attemptLogin()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-xl shadow-lg text-lg">INGRESAR</button>
+    <button onclick="if(confirm('¿Restablecer PIN a 1234?')){localStorage.removeItem('ast7_config');sessionStorage.clear();location.reload();}" class="mt-4 text-xs text-slate-400 hover:text-indigo-400 underline underline-offset-2 transition-colors">¿Olvidó su PIN? Restablecer a 1234</button>
   </div>
 </div>
 
@@ -2147,8 +2148,11 @@ function animalPrintWindow() {
     if (!el) el = document.getElementById('final-ticket-preview');
     if (!el) return;
     var win = window.open('','_blank','width=400,height=700');
-    win.document.write('<html><head><title>Ticket</title><style>body{font-family:"Courier New",monospace;background:#fff;color:#000;margin:0;padding:10px}.thermal-receipt{max-width:310px;margin:0 auto}</style></head><body>' + el.outerHTML + '
-<script>
+    win.document.write('<html><head><title>Ticket<\/title><style>body{font-family:"Courier New",monospace;background:#fff;color:#000;margin:0;padding:10px}.thermal-receipt{max-width:310px;margin:0 auto}<\/style><\/head><body>' + el.outerHTML + '<\/body><\/html>');
+    win.document.close();
+    setTimeout(function(){ win.print(); }, 500);
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // CONTROL DE SORTEOS – Lee estado desde Firestore cada 60 segundos
 // ═══════════════════════════════════════════════════════════════════════════
@@ -2163,7 +2167,6 @@ function cargarControlSorteos() {
       var cache = {};
       snap.forEach(function(doc) {
         var d = doc.data();
-        // Clave: sorteo_horario (ej: triple_a_0100PM)
         cache[doc.id] = d;
       });
       window._sorteoControlCache = cache;
@@ -2176,7 +2179,6 @@ function cargarControlSorteos() {
 }
 
 function renderBadgesSorteoControl(cache) {
-  // Marcar loterias cerradas visualmente si hay elementos con data-sorteo
   document.querySelectorAll('[data-sorteo-key]').forEach(function(el) {
     var key = el.getAttribute('data-sorteo-key');
     var info = cache[key];
@@ -2189,16 +2191,10 @@ function renderBadgesSorteoControl(cache) {
   });
 }
 
-// Cargar al inicio y cada 60 segundos
 document.addEventListener('DOMContentLoaded', function() {
-  setTimeout(cargarControlSorteos, 2000);  // esperar Firebase init
+  setTimeout(cargarControlSorteos, 2000);
   setInterval(cargarControlSorteos, 60000);
 });
-</script>
-
-</body></html>');
-    win.document.close(); setTimeout(function(){win.print();},500);
-}
 
 // ─── DJANGO BACKEND INTEGRATION ──────────────────────────────
 // Conecta con Django en localhost:8000/api/
