@@ -522,7 +522,7 @@ export default function App() {
   const [authed, setAuthed]       = useState(() => sessionStorage.getItem('is_authenticated') === 'true');
   const [view, setView]           = useState('dashboard');
   const [contacts, setContacts]   = useState([]);
-  const [image, setImage]         = useState(() => localStorage.getItem('vcf_image') || null);
+  const [image, setImage]         = useState(() => { try { return localStorage.getItem('vcf_image') || null; } catch(e) { return null; } });
   const [dbLoading, setDbLoading] = useState(true);
   const [dbError,   setDbError]   = useState(null);
   const [search, setSearch]       = useState('');
