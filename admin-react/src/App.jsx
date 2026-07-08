@@ -507,6 +507,18 @@ function BatchModal({ numbers, onClose }) {
 
 // ─── App ──────────────────────────────────────────────────────────────────────
 export default function App() {
+  // Auto-limpiar localStorage si está lleno
+  useEffect(() => {
+    try {
+      localStorage.setItem('_test', '1');
+      localStorage.removeItem('_test');
+    } catch(e) {
+      console.warn('localStorage lleno — limpiando cache local...');
+      localStorage.removeItem('vcf_contacts');
+      localStorage.removeItem('vcf_image');
+    }
+  }, []);
+
   const [authed, setAuthed]       = useState(() => sessionStorage.getItem('is_authenticated') === 'true');
   const [view, setView]           = useState('dashboard');
   const [contacts, setContacts]   = useState([]);
@@ -590,9 +602,13 @@ export default function App() {
   };
 
   if (dbLoading) return (
-    <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',background:'#f8fafc',flexDirection:'column',gap:'1rem'}}>
-      <div style={{width:48,height:48,border:'4px solid #e2e8f0',borderTop:'4px solid #4f46e5',borderRadius:'50%',animation:'spin 1s linear infinite'}}/>
-      <p style={{color:'#64748b',fontWeight:600}}>Conectando a Supabase...</p>
+    <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',background:'linear-gradient(135deg,#1e1b4b,#312e81)',flexDirection:'column',gap:'1.5rem'}}>
+      <div style={{fontSize:'3rem'}}>🎰</div>
+      <h1 style={{color:'white',fontWeight:900,fontSize:'1.5rem',margin:0}}>CRM El Arrejuntao</h1>
+      <div style={{display:'flex',alignItems:'center',gap:'0.75rem'}}>
+        <div style={{width:32,height:32,border:'3px solid rgba(255,255,255,0.3)',borderTop:'3px solid white',borderRadius:'50%',animation:'spin 0.8s linear infinite'}}/>
+        <p style={{color:'rgba(255,255,255,0.8)',fontWeight:600,margin:0,fontSize:'0.9rem'}}>Conectando a Supabase...</p>
+      </div>
       <style>{"@keyframes spin{to{transform:rotate(360deg)}}"}</style>
     </div>
   );
