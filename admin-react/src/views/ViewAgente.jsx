@@ -155,8 +155,17 @@ function TabNuevaApuesta({ onTicketCreado, showToast }) {
         raw_response:    { ...resp, game_label: juego.label + (subJuego ? ' / ' + subJuego.label : '') },
       };
 
-      const { data: saved } = await supabase.from('tickets').insert(row).select().single();
-      onTicketCreado(saved || { ...row, id: Date.now(), created_at: new Date().toISOString() });
+      let saved = null;
+      try {
+        const { data, error } = await supabase.from('tickets').insert(row).select().single();
+        if (error) throw error;
+        saved = data;
+      } catch(e) {
+        // Tabla no existe aun — usar memoria local
+        saved = { ...row, id: crypto.randomUUID(), created_at: new Date().toISOString() };
+        console.warn('Tickets guardados en memoria (crea la tabla en Supabase para persistir):', e.message);
+      }
+      onTicketCreado(saved);
       showToast('🎫 Ticket creado correctamente', 'bg-emerald-600');
 
       // Reset form
@@ -558,8 +567,14 @@ export default function ViewAgente() {
 
   const cargarTickets = async () => {
     setLoadingTk(true);
-    const { data } = await supabase.from('tickets').select('*').order('created_at', { ascending: false });
-    setTickets(data || []);
+    try {
+      const { data, error } = await supabase.from('tickets').select('*').order('created_at', { ascending: false });
+      if (error) throw error;
+      setTickets(data || []);
+    } catch(e) {
+      console.warn('Tabla tickets no disponible aún:', e.message);
+      setTickets([]);
+    }
     setLoadingTk(false);
   };
 
