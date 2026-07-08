@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { supabase } from './supabase.js';
+import ViewAgente from './views/ViewAgente.jsx';
 import {
   Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale,
   LinearScale, BarElement
@@ -107,6 +109,7 @@ function LoginScreen({ onLogin }) {
 const NAV_ITEMS = [
   { id: 'dashboard',   label: 'Resumen',       group: 'Menu',    icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg> },
   { id: 'management',  label: 'Contactos',     group: 'Menu',    icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg> },
+  { id: 'agente', label: 'Agente de Ventas', group: 'Menu', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> },
   { id: 'analytics',   label: 'Analíticas',    group: 'Menu',    icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg> },
   { id: 'broadcast',   label: 'Lotes y Envíos',group: 'Menu',    icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg> },
   { id: 'calendar',    label: 'Calendario',    group: 'Menu',    icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg> },
@@ -233,32 +236,40 @@ function ViewDashboard({ contacts, onNav }) {
 }
 
 // ─── Contacts Table ────────────────────────────────────────────────────────────
-function ContactRow({ contact, globalIndex, onEdit, onShare, onDelete, onMark }) {
-  const sent = contact.status === 'Enviado';
+function ContactRow({ contact, globalIndex, onEdit, onWhatsApp, onDelete, onMark }) {
+  const sent     = contact.status === 'Enviado';
+  const hasPhone = contact.phone && contact.phone !== 'N/A';
   return (
     <tr className="hover:bg-slate-50 transition-colors group border-b border-slate-50">
-      <td className="px-6 py-4 text-sm font-medium text-slate-700">{contact.name}</td>
-      <td className="px-6 py-4 text-xs font-mono text-slate-500">{contact.phone}</td>
-      <td className="px-6 py-4 text-xs text-slate-500 truncate max-w-[150px]">{contact.email}</td>
-      <td className="px-6 py-4 text-center">
-        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${sent ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
-          {sent ? 'Listo' : 'Pendiente'}
+      <td className="px-4 py-3 text-sm font-semibold text-slate-700">{contact.name}</td>
+      <td className="px-4 py-3 text-xs font-mono text-slate-500">{contact.phone}</td>
+      <td className="px-4 py-3 text-xs text-slate-400 truncate max-w-[140px] hidden md:table-cell">{contact.email}</td>
+      <td className="px-4 py-3 text-center">
+        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${sent ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-50 text-amber-600'}`}>
+          {sent ? '✓ Enviado' : 'Pendiente'}
         </span>
       </td>
-      <td className="px-6 py-4 text-right">
-        <div className="flex items-center justify-end gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-          <button onClick={() => onShare(globalIndex)} title="Compartir" className="p-1.5 hover:bg-indigo-50 rounded text-slate-400 hover:text-indigo-600 transition-colors">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-          </button>
-          <button onClick={() => onEdit(globalIndex)} title="Editar" className="p-1.5 hover:bg-slate-100 rounded text-slate-400 hover:text-slate-600 transition-colors">
+      <td className="px-4 py-3 text-right">
+        <div className="flex items-center justify-end gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+          {hasPhone && (
+            <button onClick={() => onWhatsApp(contact.phone, globalIndex)}
+              className="flex items-center gap-1 px-2.5 py-1.5 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-bold transition-all shadow-sm">
+              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413z"/>
+                <path d="M12 2C6.477 2 2 6.477 2 12c0 1.794.476 3.476 1.307 4.934L2 22l5.234-1.376A9.956 9.956 0 0012 22c5.522 0 10-4.477 10-10S17.521 2 12 2z"/>
+              </svg>
+              WA
+            </button>
+          )}
+          <button onClick={() => onEdit(globalIndex)} title="Editar" className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600 transition-colors">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
           </button>
           {!sent && (
-            <button onClick={() => onMark(globalIndex)} title="Marcar Enviado" className="p-1.5 hover:bg-emerald-50 rounded text-slate-400 hover:text-emerald-600 transition-colors">
+            <button onClick={() => onMark(globalIndex)} title="Marcar Enviado" className="p-1.5 hover:bg-emerald-50 rounded-lg text-slate-400 hover:text-emerald-600 transition-colors">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/></svg>
             </button>
           )}
-          <button onClick={() => onDelete(globalIndex)} title="Eliminar" className="p-1.5 hover:bg-red-50 rounded text-slate-400 hover:text-red-600 transition-colors">
+          <button onClick={() => onDelete(globalIndex)} title="Eliminar" className="p-1.5 hover:bg-red-50 rounded-lg text-slate-400 hover:text-red-500 transition-colors">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
           </button>
         </div>
@@ -267,7 +278,7 @@ function ContactRow({ contact, globalIndex, onEdit, onShare, onDelete, onMark })
   );
 }
 
-function ContactsTable({ contacts, allContacts, page, onPageChange, onEdit, onShare, onDelete, onMark }) {
+function ContactsTable({ contacts, allContacts, page, onPageChange, onEdit, onWhatsApp, onDelete, onMark }) {
   const PER_PAGE = 10;
   const total = Math.ceil(contacts.length / PER_PAGE);
   const slice = contacts.slice((page - 1) * PER_PAGE, page * PER_PAGE);
@@ -289,7 +300,7 @@ function ContactsTable({ contacts, allContacts, page, onPageChange, onEdit, onSh
                 ? <tr><td colSpan={5} className="p-8 text-center text-slate-400 italic text-sm">Sin resultados.</td></tr>
                 : slice.map((c) => {
                     const gi = allContacts.indexOf(c);
-                    return <ContactRow key={gi} contact={c} globalIndex={gi} onEdit={onEdit} onShare={onShare} onDelete={onDelete} onMark={onMark}/>;
+                    return <ContactRow key={gi} contact={c} globalIndex={gi} onEdit={onEdit} onWhatsApp={onWhatsApp} onDelete={onDelete} onMark={onMark}/>;
                   })
               }
             </tbody>
@@ -498,8 +509,10 @@ function BatchModal({ numbers, onClose }) {
 export default function App() {
   const [authed, setAuthed]       = useState(() => sessionStorage.getItem('is_authenticated') === 'true');
   const [view, setView]           = useState('dashboard');
-  const [contacts, setContacts]   = useState(() => { try { return JSON.parse(localStorage.getItem('vcf_contacts') || '[]'); } catch { return []; } });
+  const [contacts, setContacts]   = useState([]);
   const [image, setImage]         = useState(() => localStorage.getItem('vcf_image') || null);
+  const [dbLoading, setDbLoading] = useState(true);
+  const [dbError,   setDbError]   = useState(null);
   const [search, setSearch]       = useState('');
   const [page, setPage]           = useState(1);
   const [sidebarOpen, setSidebar] = useState(false);
@@ -513,45 +526,84 @@ export default function App() {
   const showToast = useCallback((msg, color = 'bg-indigo-600') => setToast({ msg, color }), []);
 
   // Persist
-  useEffect(() => { localStorage.setItem('vcf_contacts', JSON.stringify(contacts)); }, [contacts]);
-  useEffect(() => { if (image) localStorage.setItem('vcf_image', image); else localStorage.removeItem('vcf_image'); }, [image]);
+  // Cargar contactos desde Supabase al iniciar
+  useEffect(() => {
+    supabase.from('contactos').select('*').order('nombre',{ascending:true})
+      .then(({data,error}) => {
+        if(error){ setDbError('Error Supabase: '+error.message); }
+        else { setContacts((data||[]).map(r=>({name:r.nombre,phone:r.telefono,email:r.email||'N/A',status:r.estado||'Pendiente',location:r.ubicacion||'N/A',_id:r.id}))); }
+        setDbLoading(false);
+      });
+  }, []);
+
+  // Supabase maneja la persistencia - localStorage eliminado
+  useEffect(() => { try { if (image) localStorage.setItem('vcf_image', image); else localStorage.removeItem('vcf_image'); } catch(e) { console.warn('localStorage lleno, imagen no guardada localmente'); } }, [image]);
 
   const handleLogin  = () => { sessionStorage.setItem('is_authenticated', 'true'); setAuthed(true); };
   const handleLogout = () => { sessionStorage.removeItem('is_authenticated'); location.reload(); };
 
   const handleNav = (id) => { setView(id); setPage(1); setSidebar(false); setBatchView(null); };
 
-  const markSent = (gi) => {
-    setContacts(prev => prev.map((c, i) => i === gi ? { ...c, status: 'Enviado' } : c));
-    showToast('Marcado como ENVIADO', 'bg-emerald-500');
-  };
-
-  const saveEdit = (updated) => {
-    setContacts(prev => prev.map((c, i) => i === editIdx ? updated : c));
+  const markSent = async (gi) => {
+    const c = contacts[gi];
+    setContacts(prev => prev.map((c, i) => i === gi ? { ...c, status: "Enviado" } : c));
+    if (c && c._id) await supabase.from("contactos").update({ estado: "Enviado" }).eq("id", c._id);
+    showToast("Marcado como ENVIADO", "bg-emerald-500");
+  const saveEdit = async (updated) => {
+    const c = contacts[editIdx];
+    setContacts(prev => prev.map((c, i) => i === editIdx ? { ...updated, _id: c._id } : c));
     setEditIdx(null);
-    showToast('Contacto actualizado');
-  };
-
-  const deleteContact = (gi) => {
-    if (!confirm(`¿Eliminar "${contacts[gi]?.name}"?`)) return;
+    if (c && c._id) await supabase.from("contactos").update({ nombre: updated.name, telefono: updated.phone, email: updated.email, estado: updated.status }).eq("id", c._id);
+    showToast("Contacto actualizado");
+  const deleteContact = async (gi) => {
+    if (!confirm("Eliminar este contacto?")) return;
+    const c = contacts[gi];
     setContacts(prev => prev.filter((_, i) => i !== gi));
-    showToast('Eliminado correctamente', 'bg-slate-600');
-  };
-
+    if (c && c._id) await supabase.from("contactos").delete().eq("id", c._id);
+    showToast("Eliminado correctamente", "bg-slate-600");
   const filtered = contacts.filter(c =>
     !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.phone.includes(search)
   );
 
-  const handleContactsLoaded = (newContacts) => {
-    setContacts(newContacts);
-    showToast(`${newContacts.length} contactos importados`, 'bg-emerald-500');
+  const handleContactsLoaded = async (newContacts) => {
+    var rows = newContacts.map(function(c){ return { nombre: c.name, telefono: c.phone !== "N/A" ? c.phone : null, email: c.email !== "N/A" ? c.email : null, estado: c.status || "Pendiente", ubicacion: c.location !== "N/A" ? c.location : null }; }).filter(function(r){ return r.nombre; });
+    showToast("Guardando en Supabase...", "bg-indigo-500");
+    var res = await supabase.from("contactos").upsert(rows, { onConflict: "telefono" });
+    if (res.error) { showToast("Error: " + res.error.message, "bg-red-600"); return; }
+    var res2 = await supabase.from("contactos").select("*").order("nombre");
+    setContacts((res2.data || []).map(function(r){ return { name: r.nombre, phone: r.telefono || "N/A", email: r.email || "N/A", status: r.estado || "Pendiente", location: r.ubicacion || "N/A", _id: r.id }; }));
+    showToast(rows.length + " contactos guardados en Supabase", "bg-emerald-500");
   };
 
+  const sendWhatsApp = async (phone, gi) => {
+    const num = phone.replace(/\D/g, '');
+    if (!num) return;
+    window.open('https://wa.me/' + num, '_blank');
+    const c = contacts[gi];
+    setContacts(prev => prev.map((ct, i) => i === gi ? { ...ct, status: 'Enviado' } : ct));
+    if (c && c._id) await supabase.from('contactos').update({ estado: 'Enviado' }).eq('id', c._id);
+    showToast('WhatsApp abierto: ' + (c ? c.name : phone), 'bg-green-600');
+  };
   const handleShowBatch = (num, batch) => {
     setBatchView({ num, contacts: batch });
     setView('batch-management');
   };
 
+  if (dbLoading) return (
+    <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',background:'#f8fafc',flexDirection:'column',gap:'1rem'}}>
+      <div style={{width:48,height:48,border:'4px solid #e2e8f0',borderTop:'4px solid #4f46e5',borderRadius:'50%',animation:'spin 1s linear infinite'}}/>
+      <p style={{color:'#64748b',fontWeight:600}}>Conectando a Supabase...</p>
+      <style>{"@keyframes spin{to{transform:rotate(360deg)}}"}</style>
+    </div>
+  );
+  if (dbError) return (
+    <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100vh',background:'#fef2f2',flexDirection:'column',gap:'1rem',padding:'2rem',textAlign:'center'}}>
+      <p style={{fontSize:'2rem'}}>❌</p>
+      <h2 style={{color:'#dc2626',fontWeight:700}}>Error de conexion</h2>
+      <p style={{color:'#991b1b',fontSize:'0.9rem',maxWidth:400}}>{dbError}</p>
+      <button onClick={()=>location.reload()} style={{background:'#dc2626',color:'white',padding:'0.5rem 1.5rem',borderRadius:'0.5rem',border:'none',cursor:'pointer',fontWeight:700}}>Reintentar</button>
+    </div>
+  );
   if (!authed) return <LoginScreen onLogin={handleLogin}/>;
 
   return (
@@ -619,6 +671,8 @@ export default function App() {
               </div>
             )}
 
+                        {view === 'agente' && <ViewAgente/>}
+
             {view === 'analytics' && <Placeholder title="Analíticas Avanzadas" subtitle="Reportes detallados del rendimiento." color="primary" svgPath="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>}
 
             {view === 'broadcast' && <ViewBroadcast contacts={contacts} onShowBatch={handleShowBatch}/>}
@@ -657,4 +711,7 @@ export default function App() {
       {toast && <Toast msg={toast.msg} color={toast.color} onDone={() => setToast(null)}/>}
     </div>
   );
+}
+}
+}
 }
