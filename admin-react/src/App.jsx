@@ -561,18 +561,21 @@ export default function App() {
     setContacts(prev => prev.map((c, i) => i === gi ? { ...c, status: "Enviado" } : c));
     if (c && c._id) await supabase.from("contactos").update({ estado: "Enviado" }).eq("id", c._id);
     showToast("Marcado como ENVIADO", "bg-emerald-500");
+  };
   const saveEdit = async (updated) => {
     const c = contacts[editIdx];
     setContacts(prev => prev.map((c, i) => i === editIdx ? { ...updated, _id: c._id } : c));
     setEditIdx(null);
     if (c && c._id) await supabase.from("contactos").update({ nombre: updated.name, telefono: updated.phone, email: updated.email, estado: updated.status }).eq("id", c._id);
     showToast("Contacto actualizado");
+  };
   const deleteContact = async (gi) => {
     if (!confirm("Eliminar este contacto?")) return;
     const c = contacts[gi];
     setContacts(prev => prev.filter((_, i) => i !== gi));
     if (c && c._id) await supabase.from("contactos").delete().eq("id", c._id);
     showToast("Eliminado correctamente", "bg-slate-600");
+  };
   const filtered = contacts.filter(c =>
     !search || c.name.toLowerCase().includes(search.toLowerCase()) || c.phone.includes(search)
   );
@@ -727,7 +730,4 @@ export default function App() {
       {toast && <Toast msg={toast.msg} color={toast.color} onDone={() => setToast(null)}/>}
     </div>
   );
-}
-}
-}
 }
